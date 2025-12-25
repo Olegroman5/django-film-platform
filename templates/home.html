@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- 1 экран -->
+<section class="screen hero">
+    <h1>🎬 Онлайн-кинотеатр</h1>
+    <p>Интерактивная подборка фильмов под ваши интересы</p>
+</section>
+
+<!-- 2 экран -->
+<section class="screen films">
+    <h2>Подборка фильмов</h2>
+
+    <div class="film-row">
+        {% for film in films %}
+        <div class="film-card">
+            <h3>{{ film.title }}</h3>
+
+            <button onclick="likeFilm({{ film.id }})">
+                👍 {{ film.likes }}
+            </button>
+
+            <button onclick="dislikeFilm(this)">
+                👎
+            </button>
+        </div>
+        {% empty %}
+        <p>Фильмы пока не добавлены</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- 3 экран -->
+<section class="screen reviews">
+    <h2>Отзывы пользователей</h2>
+
+    {% for review in reviews %}
+    <div class="review">
+        <p>{{ review.text }}</p>
+        <small>Фильм: {{ review.film.title }}</small>
+    </div>
+    {% empty %}
+    <p>Отзывов пока нет</p>
+    {% endfor %}
+</section>
+
+<!-- 4 экран -->
+<section class="screen contacts">
+    <h2>Контакты</h2>
+    <p>Email: support@example.com</p>
+</section>
+
+<script>
+    function dislikeFilm(btn) {
+        btn.closest('.film-card').remove()
+    }
+
+    function likeFilm(id) {
+        fetch('/like/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+    }
+</script>
+
+{% endblock %}

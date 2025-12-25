@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация | Film Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .registration-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 480px;
+            padding: 50px 40px;
+            animation: fadeIn 0.8s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .registration-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: #667eea;
+        }
+
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .registration-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .registration-subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .registration-form {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .form-label i {
+            color: #667eea;
+            font-size: 1.2rem;
+            width: 24px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e1e5eb;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-input:hover {
+            border-color: #b1b9d8;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 45px;
+            background: none;
+            border: none;
+            color: #7f8c8d;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: #667eea;
+        }
+
+        .form-requirements {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .form-requirements ul {
+            list-style: none;
+            padding-left: 5px;
+        }
+
+        .form-requirements li {
+            margin-bottom: 8px;
+            color: #5a6c7d;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-requirements li i {
+            font-size: 0.8rem;
+        }
+
+        .form-requirements li.valid {
+            color: #27ae60;
+        }
+
+        .form-requirements li.invalid {
+            color: #e74c3c;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .register-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+            background: linear-gradient(135deg, #5a6fd8, #6a4190);
+        }
+
+        .register-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .register-btn i {
+            font-size: 1.3rem;
+            transition: transform 0.3s ease;
+        }
+
+        .register-btn:hover i {
+            transform: rotate(15deg);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 8px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .login-link a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .social-login {
+            margin-top: 40px;
+            text-align: center;
+            border-top: 1px solid #e1e5eb;
+            padding-top: 30px;
+        }
+
+        .social-login-title {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            min-width: 140px;
+        }
+
+        .social-btn-yandex {
+            background: #ffcc00;
+            color: #000;
+        }
+
+        .social-btn-yandex:hover {
+            background: #e6b800;
+            transform: translateY(-2px);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 576px) {
+            .registration-container {
+                padding: 35px 25px;
+                max-width: 90%;
+            }
+
+            .registration-title {
+                font-size: 2rem;
+            }
+
+            .logo-text {
+                font-size: 1.5rem;
+            }
+
+            .form-input {
+                padding: 14px 16px;
+                font-size: 1rem;
+            }
+
+            .register-btn {
+                padding: 16px;
+                font-size: 1.1rem;
+            }
+
+            .social-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .social-btn {
+                width: 100%;
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .registration-container {
+                padding: 30px 20px;
+            }
+
+            .registration-title {
+                font-size: 1.8rem;
+            }
+
+            .logo {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .logo-icon {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="registration-container">
+        <div class="registration-header">
+            <div class="logo">
+                <div class="logo-icon">🎬</div>
+                <div class="logo-text">Film Platform</div>
+            </div>
+            <h1 class="registration-title">Создать аккаунт</h1>
+            <p class="registration-subtitle">Присоединяйтесь к нашему кино-сообществу</p>
+        </div>
+
+        <form class="registration-form" method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-user"></i>
+                    Имя пользователя
+                </label>
+                <input type="text" name="username" class="form-input" placeholder="Введите ваше имя" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-envelope"></i>
+                    Email адрес
+                </label>
+                <input type="email" name="email" class="form-input" placeholder="example@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-lock"></i>
+                    Пароль
+                </label>
+                <input type="password" name="password1" id="password" class="form-input"
+                    placeholder="Создайте надежный пароль" required>
+                <button type="button" class="password-toggle" id="togglePassword">
+                    <i class="fas fa-eye"></i>
+                </button>
+
+                <div class="form-requirements" id="passwordRequirements">
+                    <ul>
+                        <li id="lengthReq" class="invalid">
+                            <i class="fas fa-times-circle"></i>
+                            Не менее 8 символов
+                        </li>
+                        <li id="numberReq" class="invalid">
+                            <i class="fas fa-times-circle"></i>
+                            Содержит цифры
+                        </li>
+                        <li id="letterReq" class="invalid">
+                            <i class="fas fa-times-circle"></i>
+                            Содержит буквы
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-lock"></i>
+                    Подтверждение пароля
+                </label>
+                <input type="password" name="password2" class="form-input" placeholder="Повторите пароль" required>
+            </div>
+
+            <button type="submit" class="register-btn">
+                <i class="fas fa-user-plus"></i>
+                Создать аккаунт
+            </button>
+        </form>
+
+        <div class="login-link">
+            Уже есть аккаунт?
+            <a href="/login/">
+                <i class="fas fa-sign-in-alt"></i>
+                Войти
+            </a>
+        </div>
+
+        <div class="social-login">
+            <p class="social-login-title">Или войдите с помощью</p>
+            <div class="social-buttons">
+                <a href="#" class="social-btn social-btn-yandex">
+                    <i class="fab fa-yandex"></i>
+                    Яндекс ID
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const passwordInput = document.getElementById('password');
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordRequirements = document.getElementById('passwordRequirements');
+            const lengthReq = document.getElementById('lengthReq');
+            const numberReq = document.getElementById('numberReq');
+            const letterReq = document.getElementById('letterReq');
+
+            // Переключение видимости пароля
+            togglePassword.addEventListener('click', function () {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.innerHTML = type === 'password' ?
+                    '<i class="fas fa-eye"></i>' :
+                    '<i class="fas fa-eye-slash"></i>';
+            });
+
+            // Валидация пароля
+            passwordInput.addEventListener('input', function () {
+                const password = this.value;
+
+                // Показываем требования
+                passwordRequirements.style.display = password.length > 0 ? 'block' : 'none';
+
+                // Проверяем длину
+                if (password.length >= 8) {
+                    lengthReq.className = 'valid';
+                    lengthReq.innerHTML = '<i class="fas fa-check-circle"></i> Не менее 8 символов';
+                } else {
+                    lengthReq.className = 'invalid';
+                    lengthReq.innerHTML = '<i class="fas fa-times-circle"></i> Не менее 8 символов';
+                }
+
+                // Проверяем наличие цифр
+                if (/\d/.test(password)) {
+                    numberReq.className = 'valid';
+                    numberReq.innerHTML = '<i class="fas fa-check-circle"></i> Содержит цифры';
+                } else {
+                    numberReq.className = 'invalid';
+                    numberReq.innerHTML = '<i class="fas fa-times-circle"></i> Содержит цифры';
+                }
+
+                // Проверяем наличие букв
+                if (/[a-zA-Z]/.test(password)) {
+                    letterReq.className = 'valid';
+                    letterReq.innerHTML = '<i class="fas fa-check-circle"></i> Содержит буквы';
+                } else {
+                    letterReq.className = 'invalid';
+                    letterReq.innerHTML = '<i class="fas fa-times-circle"></i> Содержит буквы';
+                }
+            });
+
+            // Плавное появление формы
+            const form = document.querySelector('.registration-container');
+            form.style.opacity = '0';
+            form.style.transform = 'translateY(20px)';
+
+            setTimeout(() => {
+                form.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                form.style.opacity = '1';
+                form.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+</body>
+
+</html>

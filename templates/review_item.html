@@ -1,0 +1,65 @@
+{% load static %}
+
+<div class="review-block" id="review-{{ review.id }}">
+    <div class="review-header">
+        <div class="review-avatar">
+            {{ review.user.username|first|upper }}
+        </div>
+        <div>
+            <h3 class="review-author">{{ review.user.username }}</h3>
+            <div class="review-date">{{ review.created_at|date:"d M Y" }}</div>
+        </div>
+    </div>
+
+    <div class="review-film">
+        <i class="fas fa-film"></i>
+        <span>{{ review.film.title }}</span>
+    </div>
+
+    <div class="review-text">{{ review.text }}</div>
+
+    <!-- Индикатор ответов -->
+    <div class="replies-indicator {% if review.replies.count %}has-replies{% endif %}"
+        id="replies-indicator-{{ review.id }}">
+        {% if review.replies.count %}
+        <i class="fas fa-comments"></i>
+        <span class="replies-count">{{ review.replies.count }}</span> ответов
+        <button class="toggle-replies-btn" data-review-id="{{ review.id }}">
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Список ответов (скрыт по умолчанию) -->
+    <div class="replies-container" id="replies-container-{{ review.id }}" style="display: none;">
+        {% for reply in review.replies.all %}
+        <div class="reply-item">
+            <div class="reply-header">
+                <div class="reply-avatar">
+                    {{ reply.author.username|first|upper }}
+                </div>
+                <div class="reply-author">{{ reply.author.username }}</div>
+                <div class="reply-date">{{ reply.created_at|date:"d M Y" }}</div>
+            </div>
+            <div class="reply-text">{{ reply.text }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Убираем блок с кнопками "Полезно" и "Ответить" -->
+    <!-- Оставляем только кнопки редактирования и удаления для автора -->
+    <div class="review-actions">
+        {% if user == review.user %}
+        <button class="action-btn btn-edit" data-review-id="{{ review.id }}">
+            <i class="fas fa-edit"></i>
+            Редактировать
+        </button>
+        <button class="action-btn btn-delete" data-review-id="{{ review.id }}">
+            <i class="fas fa-trash"></i>
+            Удалить
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Убираем форму для ответа -->
+</div>

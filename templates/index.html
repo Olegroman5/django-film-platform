@@ -1,0 +1,774 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Герой-секция -->
+<section class="hero screen">
+    <div class="hero-content fade-in">
+        <h1>Добро пожаловать в мир кино</h1>
+    </div>
+</section>
+
+<!-- Секция случайных фильмов -->
+<section class="films screen">
+    <div class="section-title fade-in">
+        <h2>🎲 Случайные фильмы</h2>
+        <p>Автоматически обновляется каждые 5 секунд</p>
+    </div>
+
+    <div class="films-container fade-in delay-1">
+        <div class="film-row" id="film-slider">
+            <!-- Фильмы будут загружаться через JavaScript -->
+        </div>
+    </div>
+
+    <div class="films-controls fade-in delay-2">
+        <button class="btn-primary" onclick="loadFilms()">
+            <i class="fas fa-sync-alt"></i> Обновить
+        </button>
+        <button class="btn-secondary" onclick="pauseAnimation()">
+            <i class="fas fa-pause"></i> Пауза
+        </button>
+    </div>
+</section>
+
+<!-- Секция статистики -->
+<section class="stats screen">
+    <div class="section-title fade-in">
+        <h2><i class="fas fa-chart-bar"></i> Статистика платформы</h2>
+        <p>Актуальные данные в реальном времени</p>
+    </div>
+
+    <div class="stats-grid fade-in delay-1">
+        <div class="stat-card" id="total-films">
+            <div class="stat-icon">
+                <i class="fas fa-film"></i>
+            </div>
+            <h3>Фильмы</h3>
+            <p class="stat-value">0</p>
+        </div>
+
+        <div class="stat-card" id="total-reviews">
+            <div class="stat-icon">
+                <i class="fas fa-comment"></i>
+            </div>
+            <h3>Отзывы</h3>
+            <p class="stat-value">0</p>
+        </div>
+
+        <div class="stat-card" id="average-rating">
+            <div class="stat-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <h3>Средний рейтинг</h3>
+            <p class="stat-value">0.0</p>
+        </div>
+
+        <div class="stat-card" id="total-likes">
+            <div class="stat-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h3>Лайки</h3>
+            <p class="stat-value">0</p>
+        </div>
+    </div>
+
+    <div class="stats-controls fade-in delay-2">
+        <button class="btn-primary" onclick="loadStats()">
+            <i class="fas fa-sync-alt"></i> Обновить статистику
+        </button>
+        <a href="/api/stats/" target="_blank" class="btn-secondary">
+            <i class="fas fa-external-link-alt"></i> API JSON
+        </a>
+    </div>
+</section>
+
+<!-- Секция рекомендаций -->
+<section class="recommendation screen">
+    <div class="section-title fade-in">
+        <h2><i class="fas fa-lightbulb"></i> Рекомендация дня</h2>
+        <p>Персональная подборка для вас</p>
+    </div>
+
+    <div class="recommendation-card fade-in delay-1" id="recommendation-container">
+        <div class="recommendation-loading">
+            <i class="fas fa-spinner fa-spin"></i> Загружаем рекомендацию...
+        </div>
+    </div>
+
+    <div class="recommendation-controls fade-in delay-2">
+        <button class="btn-primary" onclick="loadRecommendation()">
+            <i class="fas fa-random"></i> Новая рекомендация
+        </button>
+        <a href="/api/recommendation/" target="_blank" class="btn-secondary">
+            <i class="fas fa-external-link-alt"></i> API JSON
+        </a>
+    </div>
+</section>
+
+<!-- Секция топ фильмов -->
+<section class="top-films screen">
+    <div class="section-title fade-in">
+        <h2><i class="fas fa-trophy"></i> Топ фильмов</h2>
+        <p>Лучшие по рейтингу пользователей</p>
+    </div>
+
+    <div class="top-films-container fade-in delay-1" id="top-films-container">
+        <div class="top-films-loading">
+            <i class="fas fa-spinner fa-spin"></i> Загружаем топ фильмов...
+        </div>
+    </div>
+
+    <div class="top-films-controls fade-in delay-2">
+        <button class="btn-primary" onclick="loadTopFilms()">
+            <i class="fas fa-sync-alt"></i> Обновить
+        </button>
+        <a href="/api/top-films/" target="_blank" class="btn-secondary">
+            <i class="fas fa-external-link-alt"></i> API JSON
+        </a>
+    </div>
+</section>
+
+<!-- Секция отзывов -->
+<section class="reviews screen">
+    <div class="section-title fade-in">
+        <h2><i class="fas fa-star"></i> Последние отзывы</h2>
+        <p>Что думают другие пользователи</p>
+    </div>
+
+    <div class="reviews-container">
+        {% for review in reviews|slice:":3" %}
+        <div class="review fade-in delay-{% cycle '1' '2' '3' %}" data-review-id="{{ review.id }}">
+            <div class="review-header">
+                <div class="review-avatar">
+                    {{ review.author.username|first|upper }}
+                </div>
+                <div class="review-info">
+                    <h4>{{ review.author.username }}</h4>
+                    <div class="review-film">
+                        <i class="fas fa-film"></i>
+                        <a href="{% url 'film_detail' review.film.id %}" class="film-link">
+                            {{ review.film.title }}
+                        </a>
+                    </div>
+                    <div class="review-date">{{ review.created_at|date:"d M Y" }}</div>
+                </div>
+            </div>
+            <div class="review-text" id="review-text-{{ review.id }}">
+                {{ review.text }}
+            </div>
+
+            <!-- УБИРАЕМ ВСЕ КНОПКИ ДЕЙСТВИЙ -->
+        </div>
+        {% empty %}
+        <div class="no-reviews fade-in">
+            <p>Пока нет отзывов. Будьте первым!</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <a href="{% url 'all_reviews' %}" class="btn-primary fade-in delay-3">
+        <i class="fas fa-comments"></i> Все отзывы
+    </a>
+</section>
+
+<!-- Секция контактов -->
+<section class="contacts screen">
+    <div class="section-title fade-in">
+        <h2><i class="fas fa-address-book"></i> Контакты</h2>
+        <p>Свяжитесь с нами</p>
+    </div>
+
+    <div class="contacts-grid fade-in delay-1">
+        <div class="contact-card">
+            <div class="contact-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <h3>Email</h3>
+            <p>info@filmplatform.com</p>
+        </div>
+        <div class="contact-card">
+            <div class="contact-icon">
+                <i class="fas fa-phone"></i>
+            </div>
+            <h3>Телефон</h3>
+            <p>+7 (999) 123-45-67</p>
+        </div>
+        <div class="contact-card">
+            <div class="contact-icon">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <h3>Адрес</h3>
+            <p>Москва, ул. Киношная, 123</p>
+        </div>
+    </div>
+</section>
+
+{% block extra_js %}
+<script>
+    // Загрузка статистики
+    function loadStats() {
+        fetch('/api/stats/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const stats = data.stats;
+
+                    // Обновляем значения на странице
+                    document.querySelector('#total-films .stat-value').textContent = stats.total_films;
+                    document.querySelector('#total-reviews .stat-value').textContent = stats.total_reviews;
+                    document.querySelector('#average-rating .stat-value').textContent = stats.average_rating.toFixed(1);
+                    document.querySelector('#total-likes .stat-value').textContent = stats.total_likes;
+
+                    // Показываем уведомление
+                    showNotification('Статистика обновлена!', 'success');
+                }
+            })
+            .catch(error => {
+                console.error('Error loading stats:', error);
+                showNotification('Ошибка загрузки статистики', 'error');
+            });
+    }
+
+    // Загрузка рекомендации
+    function loadRecommendation() {
+        const container = document.getElementById('recommendation-container');
+        container.innerHTML = `
+            <div class="recommendation-loading">
+                <i class="fas fa-spinner fa-spin"></i> Ищем интересный фильм для вас...
+            </div>
+        `;
+
+        fetch('/api/recommendation/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const rec = data.recommendation;
+
+                    container.innerHTML = `
+                        <div class="recommendation-content">
+                            <div class="recommendation-header">
+                                <h3>${rec.recommended_film.title} (${rec.recommended_film.year})</h3>
+                                <div class="recommendation-genres">
+                                    ${rec.recommended_film.genres.map(genre =>
+                        `<span class="genre-tag">${genre}</span>`
+                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="recommendation-description">
+                                <p>${rec.recommended_film.description}</p>
+                                <p class="recommendation-reason"><i class="fas fa-info-circle"></i> ${rec.reason}</p>
+                            </div>
+                            
+                            <div class="recommendation-similar">
+                                <h4>Похожие фильмы:</h4>
+                                <div class="similar-films">
+                                    ${rec.similar_films.map(film =>
+                        `<a href="/film/${film.id}/" class="similar-film">${film.title} (${film.year})</a>`
+                    ).join('')}
+                                </div>
+                            </div>
+                            
+<div class="recommendation-actions">
+    <!-- Оставляем только информацию о рекомендации без кнопок -->
+    <div class="recommendation-tags">
+        <span class="recommendation-tag"><i class="fas fa-heart"></i> Рекомендация системы</span>
+        <span class="recommendation-tag"><i class="fas fa-film"></i> Похожих фильмов: ${rec.similar_films.length}</span>
+    </div>
+</div>
+                    `;
+
+                    showNotification('Нашли отличный фильм для вас!', 'success');
+                } else {
+                    container.innerHTML = `
+                        <div class="recommendation-error">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>${data.message}</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error loading recommendation:', error);
+                container.innerHTML = `
+                    <div class="recommendation-error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Ошибка загрузки рекомендации</p>
+                    </div>
+                `;
+            });
+    }
+
+    // Загрузка топ фильмов
+    function loadTopFilms() {
+        const container = document.getElementById('top-films-container');
+        container.innerHTML = `
+            <div class="top-films-loading">
+                <i class="fas fa-spinner fa-spin"></i> Загружаем топ фильмов...
+            </div>
+        `;
+
+        fetch('/api/top-films/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success' && data.top_films.length > 0) {
+                    let html = '<div class="top-films-grid">';
+
+                    data.top_films.forEach((film, index) => {
+                        html += `
+                        <div class="top-film-card">
+                            <div class="top-film-rank">${index + 1}</div>
+                            <div class="top-film-info">
+                                <h4>${film.title} (${film.year})</h4>
+                                <div class="top-film-rating">
+                                    <i class="fas fa-star"></i> ${film.rating.toFixed(1)}
+                                    <span class="reviews-count">(${film.reviews_count} отзывов)</span>
+                                </div>
+                            </div>
+                            <div class="top-film-actions">
+                                <a href="/film/${film.id}/" class="btn-small">
+                                    <i class="fas fa-info-circle"></i> Подробнее
+                                </a>
+                            </div>
+                        </div>
+                        `;
+                    });
+
+                    html += '</div>';
+                    container.innerHTML = html;
+
+                    showNotification('Топ фильмов обновлен!', 'success');
+                } else {
+                    container.innerHTML = `
+                        <div class="no-films">
+                            <i class="fas fa-film"></i>
+                            <p>Пока нет фильмов с рейтингом</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error loading top films:', error);
+                container.innerHTML = `
+                    <div class="error-loading">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Ошибка загрузки топ фильмов</p>
+                    </div>
+                `;
+            });
+    }
+
+    // Добавление в список просмотра
+    function addToWatchlist(filmId) {
+        showNotification('Фильм добавлен в список просмотра!', 'success');
+    }
+
+    // Загрузка случайных фильмов (существующая функция)
+    function loadFilms() {
+        const slider = document.getElementById('film-slider');
+        if (!slider) return;
+
+        // Показываем минимальный лоадер
+        slider.innerHTML = `
+        <div style="width: 100%; text-align: center; padding: 20px;">
+            <i class="fas fa-spinner fa-spin"></i>
+        </div>
+    `;
+
+        fetch('/api/random-films/')
+            .then(response => {
+                if (!response.ok) throw new Error('Ошибка сети');
+                return response.json();
+            })
+            .then(data => {
+                console.log('Films data:', data); // Для отладки
+
+                if (data.status === 'success' && data.films && data.films.length > 0) {
+                    let html = '';
+                    data.films.forEach(film => {
+                        html += `
+                    <div class="film-card-simple">
+                        <h3 class="film-title-simple">${film.title}</h3>
+                        <div class="film-year-simple">${film.year} год</div>
+                        <a href="/film/${film.id}/" class="btn-details-simple">
+                            Подробнее
+                        </a>
+                    </div>
+                    `;
+                    });
+                    slider.innerHTML = html;
+
+                    // Восстанавливаем анимацию
+                    slider.style.animationPlayState = 'running';
+                } else {
+                    // Если нет фильмов
+                    slider.innerHTML = `
+                    <div class="no-films-simple">
+                        <i class="fas fa-film"></i>
+                        <p>Фильмы не найдены</p>
+                    </div>
+                `;
+                }
+            })
+            .catch(error => {
+                console.error('Error loading films:', error);
+                slider.innerHTML = `
+                <div class="error-simple">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>Ошибка загрузки</p>
+                </div>
+            `;
+            });
+    }
+    // Остальные существующие функции...
+    let isPaused = false;
+    function pauseAnimation() {
+        const slider = document.querySelector('.film-row');
+        if (isPaused) {
+            slider.style.animationPlayState = 'running';
+            isPaused = false;
+        } else {
+            slider.style.animationPlayState = 'paused';
+            isPaused = true;
+        }
+    }
+
+    // Инициализация при загрузке страницы
+    document.addEventListener('DOMContentLoaded', function () {
+        loadFilms();
+        setInterval(loadFilms, 5000);
+
+        // Загружаем новые данные
+        setTimeout(() => {
+            loadStats();
+            loadRecommendation();
+            loadTopFilms();
+        }, 1000);
+
+        // Автообновление статистики каждые 30 секунд
+        setInterval(loadStats, 30000);
+    });
+</script>
+
+<!-- Стили для новых секций -->
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-icon {
+        font-size: 40px;
+        color: #4361ee;
+        margin-bottom: 15px;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #4361ee;
+        margin: 0;
+    }
+
+    .recommendation-card {
+        background: linear-gradient(135deg, #4361ee, #3a0ca3);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        margin: 30px 0;
+        box-shadow: 0 10px 30px rgba(67, 97, 238, 0.3);
+    }
+
+    .recommendation-loading,
+    .top-films-loading {
+        text-align: center;
+        padding: 40px;
+        font-size: 18px;
+    }
+
+    .recommendation-content h3 {
+        font-size: 28px;
+        margin-bottom: 10px;
+        color: white;
+    }
+
+    .recommendation-genres {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .genre-tag {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+    }
+
+    .recommendation-description {
+        margin: 20px 0;
+        line-height: 1.6;
+    }
+
+    .recommendation-reason {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 15px;
+    }
+
+    .recommendation-similar {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .similar-films {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    .similar-film {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 8px 15px;
+        border-radius: 10px;
+        color: white;
+        text-decoration: none;
+        transition: background 0.3s;
+    }
+
+    .similar-film:hover {
+        background: rgba(255, 255, 255, 0.25);
+    }
+
+    .recommendation-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .recommendation-actions .btn-primary {
+        background: white;
+        color: #4361ee;
+    }
+
+    .recommendation-actions .btn-secondary {
+        background: transparent;
+        border: 2px solid white;
+        color: white;
+    }
+
+    .top-films-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .top-film-card {
+        display: flex;
+        align-items: center;
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s;
+    }
+
+    .top-film-card:hover {
+        transform: translateX(5px);
+    }
+
+    .top-film-rank {
+        width: 40px;
+        height: 40px;
+        background: #4361ee;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 18px;
+        margin-right: 15px;
+    }
+
+    .top-film-info {
+        flex-grow: 1;
+    }
+
+    .top-film-rating {
+        color: #f72585;
+        font-weight: bold;
+    }
+
+    .reviews-count {
+        color: #666;
+        font-size: 14px;
+        margin-left: 10px;
+    }
+
+    .btn-small {
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+
+    .stats-controls,
+    .recommendation-controls,
+    .top-films-controls {
+        text-align: center;
+        margin-top: 20px;
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .no-films,
+    .error-loading {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+    }
+
+    .no-films i,
+    .error-loading i {
+        font-size: 50px;
+        margin-bottom: 20px;
+        display: block;
+    }
+
+    /* Упрощенные карточки фильмов */
+    .film-card-simple {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        min-width: 200px;
+        margin: 0 15px;
+        text-align: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 180px;
+    }
+
+    .film-card-simple:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .film-title-simple {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+        text-align: center;
+        line-height: 1.3;
+    }
+
+    .film-year-simple {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .btn-details-simple {
+        display: inline-block;
+        background: #4361ee;
+        color: white;
+        padding: 8px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 14px;
+        transition: background 0.3s;
+        border: none;
+        cursor: pointer;
+        width: auto;
+        min-width: 120px;
+    }
+
+    .btn-details-simple:hover {
+        background: #3a0ca3;
+        color: white;
+    }
+
+    /* Состояния загрузки и ошибок */
+    .no-films-simple,
+    .error-simple {
+        width: 100%;
+        text-align: center;
+        padding: 40px;
+        color: #999;
+    }
+
+    .no-films-simple i,
+    .error-simple i {
+        font-size: 40px;
+        margin-bottom: 15px;
+        display: block;
+        color: #ddd;
+    }
+
+    .error-simple i {
+        color: #e74c3c;
+    }
+
+    /* Анимация для слайдера */
+    @keyframes slide {
+        0% {
+            transform: translateX(0);
+        }
+
+        100% {
+            transform: translateX(-100%);
+        }
+    }
+
+    .film-row {
+        display: flex;
+        animation: slide 30s linear infinite;
+        gap: 0;
+    }
+
+    .film-row:hover {
+        animation-play-state: paused;
+    }
+
+    /* Обновляем заголовок секции */
+    .section-title {
+        margin-bottom: 20px;
+    }
+
+    .section-title h2 {
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .section-title p {
+        color: #666;
+        font-size: 16px;
+    }
+</style>
+{% endblock %}
+{% endblock %}

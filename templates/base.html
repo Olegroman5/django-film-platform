@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Film Platform</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ===== ОБЩИЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* ===== СТИЛИ ДЛЯ ХЕДЕРА И МЕНЮ ===== */
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a1a2e 100%);
+            padding: 1.2rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 1000;
+            width: 100%;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-link {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-link:hover {
+            transform: translateY(-2px);
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            color: #3498db;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .logo-tagline {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            margin-top: -5px;
+        }
+
+        /* ===== ГЛАВНОЕ МЕНЮ НАВИГАЦИИ ===== */
+        .main-nav {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .nav-link i {
+            font-size: 1.1rem;
+        }
+
+        /* ===== СТИЛИ ДЛЯ ИНФОРМАЦИИ ПОЛЬЗОВАТЕЛЯ ===== */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+        }
+
+        .user-greeting {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .user-greeting i {
+            color: #2ecc71;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .auth-btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-login {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-login:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-logout {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-logout:hover {
+            background: rgba(231, 76, 60, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+        .content-wrapper {
+            width: 100%;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        /* ===== СТИЛИ ДЛЯ ВСЕХ БЛОКОВ, ЧТОБЫ РАСТЯГИВАЛИСЬ НА ВЕСЬ ЭКРАН ===== */
+        /* Класс для всех блоков, которые должны растягиваться на всю ширину */
+        .full-width-block {
+            width: 100vw !important;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw !important;
+            margin-right: -50vw !important;
+            max-width: 100vw !important;
+            padding-left: 2rem;
+            padding-right: 2rem;
+            box-sizing: border-box;
+        }
+
+        /* ===== СТИЛИ ДЛЯ ГЛАВНОЙ СТРАНИЦЫ ===== */
+        .hero-section {
+            text-align: center;
+            padding: 6rem 2rem !important;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
+            margin-top: 0 !important;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1s ease;
+            width: 100vw !important;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw !important;
+            margin-right: -50vw !important;
+            max-width: 100vw !important;
+            box-sizing: border-box;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            line-height: 1.6;
+        }
+
+        /* ===== СТИЛИ ДЛЯ ОТЗЫВОВ ===== */
+        .reviews-section {
+            width: 100vw !important;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw !important;
+            margin-right: -50vw !important;
+            max-width: 100vw !important;
+            padding: 4rem 2rem !important;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .reviews-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .review-block {
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #4361ee;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+
+        .review-block:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(67, 97, 238, 0.15);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .review-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        .review-author {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .review-film {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(58, 12, 163, 0.1));
+            padding: 10px 18px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border: 2px solid rgba(67, 97, 238, 0.2);
+        }
+
+        .review-film i {
+            color: #4361ee;
+            font-size: 1.2rem;
+        }
+
+        .review-film span {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1.1rem;
+        }
+
+        .review-text {
+            color: #4a5568;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .review-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-useful {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+        }
+
+        .btn-useful:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-reply {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            box-shadow: 0 4px 15px rgba(66, 153, 225, 0.3);
+        }
+
+        .btn-reply:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(66, 153, 225, 0.4);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+            box-shadow: 0 4px 15px rgba(237, 137, 54, 0.3);
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(237, 137, 54, 0.4);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 101, 101, 0.3);
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(245, 101, 101, 0.4);
+        }
+
+        .useful-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-left: 5px;
+        }
+
+        .review-separator {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #cbd5e0, transparent);
+            margin: 40px 0;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Формы */
+        .edit-form,
+        .reply-form {
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 2px dashed #cbd5e0;
+        }
+
+        .edit-textarea,
+        .reply-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-save,
+        .btn-send {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #4a5568;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== АДАПТИВНОСТЬ ===== */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .main-nav {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.8rem;
+            }
+
+            .user-info {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .auth-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .hero-title {
+                font-size: 2.2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .review-actions {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .action-btn {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+
+            .review-block {
+                padding: 20px;
+            }
+
+            .hero-section,
+            .reviews-section {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 1rem;
+            }
+
+            .logo-text {
+                font-size: 1.5rem;
+            }
+
+            .hero-title {
+                font-size: 1.8rem;
+            }
+
+            .nav-link {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .auth-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .hero-section {
+                padding: 4rem 1rem !important;
+            }
+
+            .reviews-section {
+                padding: 3rem 1rem !important;
+            }
+        }
+
+        /* ===== СТИЛИ ДЛЯ ОТВЕТОВ НА КОММЕНТАРИИ ===== */
+
+        /* Индикатор ответов */
+        .replies-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            color: #6c757d;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .replies-indicator.has-replies {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+        }
+
+        .replies-indicator:hover {
+            background: #e9ecef;
+        }
+
+        .replies-count {
+            font-weight: 600;
+            color: #4361ee;
+        }
+
+        .toggle-replies-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            margin-left: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-replies-btn.active i {
+            transform: rotate(180deg);
+        }
+
+        /* Контейнер ответов */
+        .replies-container {
+            margin-top: 15px;
+            padding-left: 20px;
+            border-left: 3px solid #dee2e6;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Отдельный ответ */
+        .reply-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .reply-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .reply-avatar {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .reply-author {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 0.95rem;
+        }
+
+        .reply-date {
+            color: #a0aec0;
+            font-size: 0.85rem;
+            margin-left: auto;
+        }
+
+        .reply-text {
+            color: #4a5568;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Форма ответа */
+        .reply-form-container {
+            margin-top: 15px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(10px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-10px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-container">
+            <a href="/" class="logo-link">
+                <div class="logo-icon">🎬</div>
+                <div>
+                    <div class="logo-text">Film Platform</div>
+                    <div class="logo-tagline">Ваш кино-мир</div>
+                </div>
+            </a>
+
+            <nav class="main-nav">
+                <ul class="nav-links">
+                    <li>
+                        <a href="/reviews/" class="nav-link {% if request.path == '/reviews/' %}active{% endif %}">
+                            <i class="fas fa-comments"></i>
+                            Отзывы
+                        </a>
+                    </li>
+                </ul>
+
+                {% if user.is_authenticated %}
+                <div class="user-info">
+                    <div class="user-greeting">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Привет, {{ user.username }}</span>
+                    </div>
+                    <a href="/logout/" class="auth-btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Выйти
+                    </a>
+                </div>
+                {% else %}
+                <div class="auth-buttons">
+                    <a href="/login/" class="auth-btn btn-login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Вход
+                    </a>
+                    <a href="/register/" class="auth-btn btn-register">
+                        <i class="fas fa-user-plus"></i>
+                        Регистрация
+                    </a>
+                </div>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Плавное появление контента
+            const contentElements = document.querySelectorAll('.content-wrapper > *');
+            contentElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+                element.style.animation = 'fadeIn 0.8s ease forwards';
+                element.style.opacity = '0';
+            });
+
+            // Применяем класс full-width-block ко всем основным секциям
+            const sections = document.querySelectorAll('.hero-section, .reviews-section, .films-section, .contacts-section, .screen, .section');
+            sections.forEach(section => {
+                if (!section.classList.contains('full-width-block')) {
+                    section.classList.add('full-width-block');
+                }
+            });
+        });
+    </script>
+    <script>
+        // ===== ЛОГИКА ДЛЯ ОТВЕТОВ НА КОММЕНТАРИИ =====
+
+        // Показать/скрыть форму ответа
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('.btn-reply')) {
+                const btn = e.target.closest('.btn-reply');
+                const reviewId = btn.dataset.reviewId;
+                const formContainer = document.getElementById(`reply-form-${reviewId}`);
+
+                // Скрыть все другие открытые формы
+                document.querySelectorAll('.reply-form-container').forEach(form => {
+                    if (form.id !== `reply-form-${reviewId}`) {
+                        form.style.display = 'none';
+                    }
+                });
+
+                // Переключить текущую форму
+                if (formContainer.style.display === 'none') {
+                    formContainer.style.display = 'block';
+                    formContainer.querySelector('textarea').focus();
+                } else {
+                    formContainer.style.display = 'none';
+                }
+            }
+
+            // Отмена ответа
+            if (e.target.closest('.cancel-reply')) {
+                const btn = e.target.closest('.cancel-reply');
+                const reviewId = btn.dataset.reviewId;
+                const formContainer = document.getElementById(`reply-form-${reviewId}`);
+                formContainer.style.display = 'none';
+            }
+
+            // Показать/скрыть ответы
+            if (e.target.closest('.toggle-replies-btn')) {
+                const btn = e.target.closest('.toggle-replies-btn');
+                const reviewId = btn.dataset.reviewId;
+                const container = document.getElementById(`replies-container-${reviewId}`);
+                const icon = btn.querySelector('i');
+
+                if (container.style.display === 'none') {
+                    container.style.display = 'block';
+                    icon.style.transform = 'rotate(180deg)';
+                    btn.classList.add('active');
+                } else {
+                    container.style.display = 'none';
+                    icon.style.transform = 'rotate(0deg)';
+                    btn.classList.remove('active');
+                }
+            }
+        });
+
+        // AJAX отправка ответа
+        document.addEventListener('submit', function (e) {
+            if (e.target.closest('.reply-form')) {
+                e.preventDefault();
+                const form = e.target.closest('.reply-form');
+
+                const formData = new FormData(form);
+                const reviewId = form.closest('.reply-form-container').id.split('-')[2];
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Добавить новый ответ в список
+                            const repliesContainer = document.getElementById(`replies-container-${reviewId}`);
+                            const repliesIndicator = document.getElementById(`replies-indicator-${reviewId}`);
+
+                            // Если индикатора ответов еще нет, создать его
+                            if (!repliesIndicator.querySelector('.replies-count')) {
+                                repliesIndicator.innerHTML = `
+                            <i class="fas fa-comments"></i>
+                            <span class="replies-count">1</span> ответов
+                            <button class="toggle-replies-btn" data-review-id="${reviewId}">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                        `;
+                                repliesIndicator.classList.add('has-replies');
+                            }
+
+                            // Создать элемент ответа
+                            const replyHtml = `
+                        <div class="reply-item">
+                            <div class="reply-header">
+                                <div class="reply-avatar">
+                                    ${data.reply.author.charAt(0).toUpperCase()}
+                                </div>
+                                <div class="reply-author">${data.reply.author}</div>
+                                <div class="reply-date">${data.reply.created_at}</div>
+                            </div>
+                            <div class="reply-text">${data.reply.text}</div>
+                        </div>
+                    `;
+
+                            // Если контейнер скрыт, показать его
+                            if (repliesContainer.children.length === 0) {
+                                repliesContainer.style.display = 'block';
+                                const toggleBtn = repliesIndicator.querySelector('.toggle-replies-btn');
+                                if (toggleBtn) {
+                                    toggleBtn.querySelector('i').style.transform = 'rotate(180deg)';
+                                    toggleBtn.classList.add('active');
+                                }
+                            }
+
+                            // Добавить ответ в начало
+                            repliesContainer.insertAdjacentHTML('afterbegin', replyHtml);
+
+                            // Обновить счетчик
+                            const countElement = repliesIndicator.querySelector('.replies-count');
+                            const currentCount = parseInt(countElement.textContent) || 0;
+                            countElement.textContent = currentCount + 1;
+
+                            // Очистить форму и скрыть
+                            form.querySelector('textarea').value = '';
+                            form.closest('.reply-form-container').style.display = 'none';
+
+                            // Показать уведомление
+                            showNotification('Ответ успешно добавлен!', 'success');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('Ошибка при отправке ответа', 'error');
+                    });
+            }
+        });
+
+        // Вспомогательная функция для уведомлений
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
+
+            if (type === 'success') {
+                notification.style.background = 'linear-gradient(135deg, #2ecc71, #27ae60)';
+            } else if (type === 'error') {
+                notification.style.background = 'linear-gradient(135deg, #e74c3c, #c0392b)';
+            } else {
+                notification.style.background = 'linear-gradient(135deg, #3498db, #2980b9)';
+            }
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease';
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Анимации для уведомлений
+        const style = document.createElement('style');
+        style.textContent = `
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    `;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>

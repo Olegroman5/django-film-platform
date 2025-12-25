@@ -1,0 +1,327 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="film-detail-container">
+
+    {% if error %}
+    <div class="error-message">
+        <i class="fas fa-exclamation-triangle"></i>
+        <p>{{ error }}</p>
+        <a href="/" class="btn-primary">Вернуться на главную</a>
+    </div>
+    {% else %}
+
+    <!-- Заголовок фильма -->
+    <div class="film-header">
+        <h1>{{ film.title }} ({{ film.year }})</h1>
+
+        <!-- Жанры фильма -->
+        <div class="film-genres">
+            {% for genre in genres %}
+            <span class="genre-tag">{{ genre.name }}</span>
+            {% endfor %}
+        </div>
+
+        <!-- Рейтинг и лайки -->
+        <div class="film-stats">
+            <div class="stat-item">
+                <i class="fas fa-comment"></i>
+                <span class="stat-value">{{ reviews|length }}</span>
+                <span class="stat-label">Отзывов</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-calendar"></i>
+                <span class="stat-value">{{ film.year }}</span>
+                <span class="stat-label">Год</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-film"></i>
+                <span class="stat-value">{{ genres|length }}</span>
+                <span class="stat-label">Жанров</span>
+            </div>
+        </div>
+
+        <!-- Описание фильма -->
+        <div class="film-description-section">
+            <h2>Описание</h2>
+            <p>{{ film.description|linebreaks }}</p>
+        </div>
+
+        <!-- Похожие фильмы -->
+        {% if similar_films %}
+        <div class="similar-films-section">
+            <h2>Похожие фильмы</h2>
+            <div class="similar-films-grid">
+                {% for similar in similar_films %}
+                <a href="{% url 'film_detail' similar.id %}" class="similar-film-card">
+                    <h4>{{ similar.title }}</h4>
+                    <p>{{ similar.year }} год</p>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Отзывы -->
+        <div class="reviews-section">
+            <h2>Отзывы пользователей</h2>
+
+            {% if reviews %}
+            <div class="reviews-list">
+                {% for review in reviews %}
+                <div class="review-item">
+                    <div class="review-header">
+                        <div class="review-avatar">
+                            {{ review.author.username|first|upper }}
+                        </div>
+                        <div class="review-author-info">
+                            <h4>{{ review.author.username }}</h4>
+                            <div class="review-date">{{ review.created_at|date:"d M Y H:i" }}</div>
+                        </div>
+                    </div>
+                    <div class="review-text">
+                        {{ review.text }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-reviews">
+                <i class="fas fa-comment-slash"></i>
+                <p>Пока нет отзывов на этот фильм. Будьте первым!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Кнопка назад -->
+        <div class="back-section">
+            <a href="/" class="btn-secondary">
+                <i class="fas fa-arrow-left"></i> Вернуться на главную
+            </a>
+        </div>
+
+        {% endif %}
+    </div>
+
+    <style>
+        .film-detail-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .film-header {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(67, 97, 238, 0.3);
+        }
+
+        .film-header h1 {
+            margin: 0 0 20px 0;
+            font-size: 36px;
+        }
+
+        .film-genres {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .genre-tag {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: white;
+        }
+
+        .film-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px 25px;
+            border-radius: 10px;
+            min-width: 120px;
+        }
+
+        .stat-item i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .film-description-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .film-description-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #4361ee;
+            padding-bottom: 10px;
+        }
+
+        .film-description-section p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .similar-films-section {
+            margin-bottom: 40px;
+        }
+
+        .similar-films-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .similar-films-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .similar-film-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            color: #333;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .similar-film-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .similar-film-card h4 {
+            margin: 0 0 10px 0;
+            color: #4361ee;
+        }
+
+        .similar-film-card p {
+            color: #666;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .reviews-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .reviews-section h2 {
+            color: #333;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #4361ee;
+            padding-bottom: 10px;
+        }
+
+        .reviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .review-item {
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .review-avatar {
+            width: 40px;
+            height: 40px;
+            background: #4361ee;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .review-author-info h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+
+        .review-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .review-text {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .no-reviews {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-reviews i {
+            font-size: 50px;
+            margin-bottom: 20px;
+            color: #ddd;
+            display: block;
+        }
+
+        .back-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 50px 20px;
+            color: #e74c3c;
+        }
+
+        .error-message i {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+    </style>
+    {% endblock %}

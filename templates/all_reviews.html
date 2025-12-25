@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Страница всех отзывов -->
+<div class="reviews-page">
+    <div class="reviews-header fade-in">
+        <h1><i class="fas fa-comments"></i> Отзывы пользователей</h1>
+        <p>Что думают другие пользователи о фильмах. Присоединяйтесь к обсуждению!</p>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="reviews-filter fade-in delay-1">
+        <button class="filter-btn active" data-filter="all">
+            <i class="fas fa-list"></i> Все отзывы
+        </button>
+        <button class="filter-btn" data-filter="recent">
+            <i class="fas fa-clock"></i> Свежие
+        </button>
+        {% if user.is_authenticated %}
+        <button class="filter-btn" data-filter="my">
+            <i class="fas fa-user"></i> Мои отзывы
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Сетка отзывов -->
+    <div class="reviews-grid">
+        {% for review in reviews %}
+        <div class="review-card fade-in delay-{% cycle '1' '2' '3' '4' %}" data-review-id="{{ review.id }}"
+            data-username="{{ review.author.username }}"> <!-- ИЗМЕНЕНО: review.author вместо review.user -->
+            <div class="review-meta">
+                <div class="review-avatar" style="background: {% cycle '#4361ee' '#f72585' '#4cc9f0' '#3a0ca3' %}">
+                    {{ review.author.username|first|upper }} <!-- ИЗМЕНЕНО: review.author вместо review.user -->
+                </div>
+                <div class="review-user-info">
+                    <h3>{{ review.author.username }}</h3> <!-- ИЗМЕНЕНО: review.author вместо review.user -->
+                    <div class="review-date">
+                        <i class="far fa-calendar"></i>
+                        {{ review.created_at|date:"d M Y" }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="review-film">
+                <i class="fas fa-film"></i>
+                <a href="{% url 'film_detail' review.film.id %}" class="film-link">
+                    {{ review.film.title }}
+                </a>
+            </div>
+
+            <div class="review-text" id="review-text-{{ review.id }}">
+                {{ review.text }}
+            </div>
+
+            <!-- Форма редактирования (скрыта по умолчанию) -->
+            <div class="edit-form" id="edit-form-{{ review.id }}" style="display: none;">
+                <textarea class="edit-textarea" id="edit-textarea-{{ review.id }}">{{ review.text }}</textarea>
+                <div class="edit-actions">
+                    <button class="btn-save" onclick="saveReview({{ review.id }})">
+                        <i class="fas fa-save"></i> Сохранить
+                    </button>
+                    <button class="btn-cancel" onclick="cancelEdit({{ review.id }})">
+                        <i class="fas fa-times"></i> Отмена
+                    </button>
+                </div>
+            </div>
+
+            <div class="review-actions">
+                <button class="btn-helpful" onclick="toggleHelpful({{ review.id }})">
+                    <i class="far fa-thumbs-up"></i> Полезно
+                    <span class="helpful-count" id="helpful-{{ review.id }}">0</span>
+                </button>
+                <button class="btn-reply" onclick="showReplyForm({{ review.id }})">
+                    <i class="far fa-comment"></i> Ответить
+                </button>
+                {% if user == review.author %} <!-- ИЗМЕНЕНО: review.author вместо review.user -->
+                <button class="btn-edit" onclick="editReview({{ review.id }})">
+                    <i class="far fa-edit"></i> Редактировать
+                </button>
+                <button class="btn-delete" onclick="deleteReview({{ review.id }})">
+                    <i class="far fa-trash-alt"></i> Удалить
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-reviews fade-in">
+            <div class="no-reviews-icon">
+                <i class="far fa-comment-slash"></i>
+            </div>
+            <h3>Пока нет отзывов</h3>
+            <p>Будьте первым, кто поделится своим мнением!</p>
+            {% if user.is_authenticated %}
+            <a href="#" class="btn-primary" onclick="showAddReviewForm()">
+                <i class="fas fa-plus"></i> Добавить первый отзыв
+            </a>
+            {% else %}
+            <a href="{% url 'login' %}" class="btn-primary">
+                <i class="fas fa-sign-in-alt"></i> Войдите, чтобы оставить отзыв
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Функции для работы с отзывами
+    let isEditing = {};
+
+    function editReview(reviewId) {
+        // Скрываем текст отзыва
+        document.getElementById(`review-text-${reviewId}`).style.display = 'none';
+        // Показываем форму редактирования
+        document.getElementById(`edit-form-${reviewId}`).style.display = 'block';
+        isEditing[reviewId] = true;
+    }
+
+    function cancelEdit(reviewId) {
+        // Показываем текст отзыва
+        document.getElementById(`review-text-${reviewId}`).style.display = 'block';
+        // Скрываем форму редактирования
+        document.getElementById(`edit-form-${reviewId}`).style.display = 'none';
+        delete isEditing[reviewId];
+    }
+
+    function saveReview(reviewId) {
+        const newText = document.getElementById(`edit-textarea-${reviewId}`).value;
+
+        // Отправляем запрос на сервер
+        fetch(`/review/${reviewId}/edit/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ text: newText })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Обновляем текст на странице
+                    document.getElementById(`review-text-${reviewId}`).textContent = newText;
+                    // Показываем уведомление
+                    showNotification('Отзыв успешно обновлен!');
+                } else {
+                    showNotification('Ошибка при обновлении отзыва', 'error');
+                }
+            })
+            .finally(() => {
+                cancelEdit(reviewId);
+            });
+    }
+
+    function deleteReview(reviewId) {
+        if (confirm('Вы уверены, что хотите удалить этот отзыв?')) {
+            fetch(`/review/${reviewId}/delete/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Удаляем элемент со страницы
+                        document.querySelector(`[data-review-id="${reviewId}"]`).remove();
+                        showNotification('Отзыв успешно удален!');
+
+                        // Если отзывов не осталось, показываем сообщение
+                        if (document.querySelectorAll('.review-card').length === 0) {
+                            document.querySelector('.reviews-grid').innerHTML = `
+                        <div class="no-reviews fade-in">
+                            <div class="no-reviews-icon">
+                                <i class="far fa-comment-slash"></i>
+                            </div>
+                            <h3>Отзывов больше нет</h3>
+                            <p>Все отзывы были удалены</p>
+                        </div>
+                    `;
+                        }
+                    } else {
+                        showNotification('Ошибка при удалении отзыва', 'error');
+                    }
+                });
+        }
+    }
+
+    function toggleHelpful(reviewId) {
+        const helpfulBtn = document.querySelector(`#helpful-${reviewId}`);
+        let count = parseInt(helpfulBtn.textContent) || 0;
+        count++;
+        helpfulBtn.textContent = count;
+        helpfulBtn.parentElement.classList.toggle('active');
+
+        // Можно добавить запрос на сервер
+        fetch(`/review/${reviewId}/helpful/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        });
+    }
+
+    function showReplyForm(reviewId) {
+        // Показываем форму ответа
+        const replyForm = document.createElement('div');
+        replyForm.className = 'reply-form';
+        replyForm.innerHTML = `
+        <textarea placeholder="Введите ваш ответ..." class="reply-textarea"></textarea>
+        <div class="reply-actions">
+            <button class="btn-send" onclick="sendReply(${reviewId}, this)">Отправить</button>
+            <button class="btn-cancel" onclick="this.parentElement.parentElement.remove()">Отмена</button>
+        </div>
+    `;
+
+        const review = document.querySelector(`[data-review-id="${reviewId}"]`);
+        review.appendChild(replyForm);
+    }
+
+    function sendReply(reviewId, button) {
+        const textarea = button.parentElement.parentElement.querySelector('.reply-textarea');
+        const text = textarea.value.trim();
+
+        if (text) {
+            // Отправляем ответ на сервер
+            fetch(`/review/${reviewId}/reply/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ text: text })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Ответ добавлен!');
+                        button.parentElement.parentElement.remove();
+                    }
+                });
+        }
+    }
+
+    // Фильтрация отзывов
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            // Убираем активный класс у всех кнопок
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            // Добавляем активный класс текущей кнопке
+            this.classList.add('active');
+
+            // Фильтрация
+            const filter = this.dataset.filter;
+            filterReviews(filter);
+        });
+    });
+
+    function filterReviews(filter) {
+        const reviews = document.querySelectorAll('.review-card');
+
+        reviews.forEach(review => {
+            switch (filter) {
+                case 'my':
+                    const username = review.dataset.username;
+                    const currentUser = "{{ user.username }}";
+                    if (username === currentUser) {
+                        review.style.display = 'block';
+                    } else {
+                        review.style.display = 'none';
+                    }
+                    break;
+                case 'recent':
+                    // Здесь можно добавить логику для свежих отзывов
+                    // Например, показывать только отзывы за последние 7 дней
+                    review.style.display = 'block';
+                    break;
+                case 'all':
+                default:
+                    review.style.display = 'block';
+                    break;
+            }
+        });
+
+        // Показываем сообщение, если нет отзывов после фильтрации
+        const visibleReviews = Array.from(reviews).filter(r => r.style.display !== 'none');
+        if (visibleReviews.length === 0) {
+            const noReviews = document.querySelector('.no-reviews');
+            if (!noReviews) {
+                document.querySelector('.reviews-grid').innerHTML = `
+                <div class="no-reviews fade-in">
+                    <div class="no-reviews-icon">
+                        <i class="far fa-comment-slash"></i>
+                    </div>
+                    <h3>Нет отзывов по этому фильтру</h3>
+                    <p>Попробуйте выбрать другой фильтр</p>
+                </div>
+            `;
+            }
+        }
+    }
+
+    // Уведомления
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        background: ${type === 'error' ? '#ff4757' : '#4361ee'};
+        color: white;
+        border-radius: 8px;
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+    `;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    // Вспомогательная функция для получения CSRF токена
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Инициализация анимаций
+    document.addEventListener('DOMContentLoaded', function () {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in, .review-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            observer.observe(el);
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}
