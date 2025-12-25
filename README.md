@@ -145,3 +145,20 @@ python manage.py runserver
 - psycopg2-binary (PostgreSQL адаптер)
 - Pillow (обработка изображений)
 - HTML/CSS/JavaScript
+"" 
+"## 📦 Установка и запуск" 
+"" 
+"```bash" 
+"# 1. Клонирование репозитория" 
+"git clone https://github.com/olegroman5/django-film-platform.git" 
+"cd django-film-platform" 
+"" 
+"# 2. Установка зависимостей" 
+"pip install -r requirements.txt" 
+"" 
+"# 3. Применение миграций" 
+"python manage.py migrate" 
+"" 
+"# 4. Запуск сервера" 
+"python manage.py runserver" 
+"```" 
